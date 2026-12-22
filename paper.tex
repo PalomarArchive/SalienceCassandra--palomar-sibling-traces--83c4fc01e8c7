@@ -1,0 +1,109 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsfonts,amssymb,amsthm}
+\usepackage[letterpaper,top=0.95in,bottom=0.94in,left=1in,right=1in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{booktabs,tikz,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142C40}
+\definecolor{accent}{HTML}{126764}
+\definecolor{muted}{HTML}{495F71}
+\definecolor{copper}{HTML}{A94625}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,pdfauthor={Cassandra Gustafson}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt plus 0.5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.17}
+\renewcommand{\headrulewidth}{.45pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{accent}ELASTIC MATHEMATICS}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}\running}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Cassandra Gustafson\quad /\quad 22 December 2026}
+\fancyfoot[R]{\small\sffamily\bfseries\color{accent}\thepage}
+\newcommand{\paper}[2]{\hypersetup{pdftitle={#1}}
+{\raggedright\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}
+\vspace{2pt}{\sffamily\color{muted}Cassandra Gustafson\enspace $\cdot$\enspace Independent researcher\par}
+\vspace{4pt}{\small\textbf{\color{accent}Abstract.} #2\par}\vspace{4pt}}
+\newcommand{\sect}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{accent}#1\par}\nobreak\vspace{-1pt}}
+\newcommand{\stmt}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\prooftext}{\textit{Proof.}\enspace}
+\newcommand{\done}{\hfill$\square$}
+\newcommand{\captionnote}[1]{\par{\small\color{muted}#1\par}}
+\newcommand{\disclosure}{\par\addvspace{9pt}\hrule\vspace{4pt}{\footnotesize\color{muted}\textbf{Contributions.} Cassandra Gustafson directed the research through natural language. OpenAI models developed the mathematical arguments, examples, Lean code and exposition. No independent human peer review or historical priority is claimed.\par}}
+\newcommand{\refcard}{G. Cardona, A. Mir, F. Rossell\'o, L. Rotger and D. S\'anchez. Cophenetic metrics for phylogenetic trees, after Sokal and Rohlf. \textit{BMC Bioinformatics} 14, 3 (2013). \href{https://doi.org/10.1186/1471-2105-14-3}{doi:10.1186/1471-2105-14-3}.}
+\newcommand{\refhof}{T. Hofmann and A. Oertel. Fast ultrametric matrix-vector multiplication. \href{https://arxiv.org/abs/2201.00017}{arXiv:2201.00017} (2021).}
+\newcommand{\commonfig}{\begin{tikzpicture}[x=0.79cm,y=0.66cm,semithick,draw=ink,every node/.style={font=\small}]
+\draw (0,0)--(1,1)--(2,0) (1,1)--(2.5,2)--(4,1)--(3,0) (4,1)--(5,0);
+\foreach \a/\b in {0/0,1/1,2/0,2.5/2,4/1,3/0,5/0}\fill[accent] (\a,\b) circle(2pt);
+\foreach \a/\b in {0/0,2/1,3/2,5/3}\node[below] at (\a,0){$\b$};
+\end{tikzpicture}}
+\raggedbottom
+\newcommand{\running}{TREE TOMOGRAPHY\quad /\quad RECONSTRUCTION}
+\begin{document}
+\paper{When path sums certify a binary tree by successive sibling contractions}{Suppose each tip reports a value and the sum of positive integer costs along its strict ancestors. The cost of an internal node is a known function of the value obtained by combining its children. We characterize exactly when the rule that contracts a unique maximal pair reaches the root. A complete trace certifies the same value for every compatible tree if the operation is commutative. No associativity is required. A multiplicity formula explains both the forced pairs and the first ambiguous step.}
+\sect{1\quad Data at the leaves}
+Let $A$ be a set with a binary operation $\star$, and let $w:A\to\mathbb N_{>0}$. Each tip of a finite rooted full binary tree carries a value in $A$. The value $F(v)$ at an internal node is $F(v_L)\star F(v_R)$. Its cost is $w(F(v))$. An internal node $v$ has key
+\[
+ k(v)=\sum_{u\text{ internal on the path from the root to }v} w(F(u)),
+\]
+including its own cost. The data are a multiset of records $(a,h)$, one per tip. Here $a$ is its value and $h$ is its parent's key, or zero for a single tip. Call a tree \emph{separated} if its internal keys are pairwise distinct. The two children of a terminal fork share the same reported height even for a separated tree.
+
+\stmt{The rule}If exactly two records attain the largest height $m$, say $(a,m)$ and $(b,m)$, replace them by
+\[
+ \bigl(a\star b,\ m-w(a\star b)\bigr)
+\]
+provided the subtraction is nonnegative. A complete trace ends at a single record $(y,0)$. Any other stopping condition fails to certify.
+\sect{2\quad A small example}
+Use unordered labeled subtrees as values and their total leaf weights as costs. On $((A,B),(C,D))$ take weights $1,2,4,8$. The root costs 15. The two proper internal subtrees cost 3 and 12.
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Contraction & Records after the step\\\midrule
+Initial & $(A,18),(B,18),(C,27),(D,27)$\\
+$C,D$ & $(A,18),(B,18),(CD,15)$\\
+$A,B$ & $(AB,15),(CD,15)$\\
+$AB,CD$ & $((AB)(CD),0)$\\\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\sect{3\quad The exact trace criterion}
+\stmt{Theorem 1 (multiplicity)}For any positive integer $m$ bounding all recorded heights from above,
+\[
+ \#\{\text{tip records at }m\}=2\,\#\{\text{internal keys at }m\}.
+\]
+Both counts include repetitions. No commutativity is needed.
+
+\prooftext Every internal key is bounded by the height of some descendant tip. If a vertex of key $m$ had an internal child, the child's key would be larger by positivity. Therefore both of its children are tips. Each tip reporting $m$ has just such a parent because $m>0$. This gives the factor two.\done
+
+\stmt{Theorem 2 (existence)}Every separated tree admits a complete trace returning its root value, with the children taken in their tree order.
+
+\prooftext A single tip supplies the terminal record. Otherwise choose the unique internal vertex of greatest key. By Theorem 1 its children give exactly the two highest records. Collapse that vertex to a tip carrying its value. All surviving internal values and keys stay the same. Its replacement reports the old key less the vertex cost. The smaller tree remains separated. Induction on the number of internal vertices supplies the rest of the trace.\done
+
+\stmt{Theorem 3 (converse and soundness)}Let $\star$ be commutative. If a complete trace on a tree's records ends at $y$, then $F(\mathrm{root})=y$ and the tree is separated. This holds for every tree giving those records.
+
+\prooftext Induct on the trace. A lone zero record precludes an internal root by positivity. For a merge, the recorded maximum is positive because it covers a positive cost. By Theorem 1 there is a unique internal vertex of maximal key. Its two children account for the chosen records, possibly in reverse order. Commutativity makes the proposed replacement equal to the actual contracted value. The contracted tree therefore produces the tail's records exactly.
+
+By induction its root value is $y$ and its remaining keys are distinct. Every remaining record has height strictly less than the former maximum, including the replacement because its cost was positive. Hence all remaining keys are smaller as well. Restoring the removed key preserves separation. Restoring the fork preserves the root value.\done
+
+\sect{4\quad What a completed trace establishes}
+Theorems 2 and 3 give an equivalence between separation and successful contraction for a commutative operation. The observer need not inspect the hidden keys. A successful trace itself certifies separation for every compatible input. For unordered grafting on labeled trees, equality of folded values is equality of the recovered rooted trees up to swapping children. For addition alone, equality of folded values only gives equality of totals.
+\newpage
+\sect{5\quad A response-size consequence}
+In the labeled case give each leaf $i$ a positive weight $u_i$. Let $M(v)$ be the sum of its descendant leaf weights. A measurement $g_i$ equal to the sum of masses on the root-to-$i$ path, including both endpoints, gives exactly the initial height $h_i=g_i-u_i$. Thus the experiment produces the data of Section 1 with the cost of a block equal to its total mass. This is the path identity in [1]. The following bound is a mathematical consequence given here separately from the Lean claims.
+
+\stmt{Corollary (one random integer vector)}Fix a tree with $n\ge2$ distinct leaf labels before drawing the weights independently and uniformly from $1,\ldots,M$. A complete trace exists with probability at least
+\[
+ 1-\binom{n-1}{2}/M .
+\]
+Each inclusive response fits in $\lceil\log_2(n^2M+1)\rceil$ bits.
+
+\prooftext An ancestor and a proper descendant cannot have equal keys. For incomparable internal vertices choose a leaf below the first. Its coefficient in the first key exceeds its coefficient in the second by at least one, since the paths agree through their common ancestor and then diverge. Fix all other weights. Equality excludes all but at most one possible value of this leaf weight. A union bound over the $n-1$ internal vertices and Theorem 2 give the probability claim. Each inclusive path has at most $n$ masses, each at most $nM$.\done
+
+For $M=n^3$ the failure probability is less than $1/(2n)$ and the $n$ outputs occupy $O(n\log n)$ bits. This counts response payload under shared weights. Each fixed tree has this guarantee over the random draw. The argument does not supply a single small probe working simultaneously for all trees.
+\sect{6\quad Ties and scope}
+With four unit-weight leaves in the balanced example all records have height six. The maximum has multiplicity four, consistent with two parents. Three different pairings give identical data. A larger tie can justify seeking more information, but the counting identity gives no prescription for pairing a tied group. The adaptive implementation [2] uses further measurements. Its finite-field tie resolution and runtime are outside these proofs.
+
+Cardona et al. [3] work with the entire array of shared depths. Here the records contain only the path sums for the chosen weights. In Lean, \texttt{ElasticFrontier.top\_count}, \texttt{complete} and \texttt{sound} prove Theorems 1--3 in that order. The trace is a mathematical certificate relation. The corollary and the specialization to unordered grafting are supplied in prose.
+\sect{References}
+{\small [1] C. Gustafson. \textit{Recovering every clade of a labeled binary tree from one exact response vector}, Theorem 1, 2026.\par
+[2] C. Gustafson. \textit{Adaptive tree tomography}, research code, 30 November 2026, \texttt{adaptive} and \texttt{split}.\par
+[3] \refcard}
+\disclosure
+\end{document}

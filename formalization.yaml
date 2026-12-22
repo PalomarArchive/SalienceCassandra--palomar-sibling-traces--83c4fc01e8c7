@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: When path sums certify a binary tree by successive sibling contractions
+  description: For rooted full binary trees, attach a positive integer cost to each internal
+    value and report at each tip the sum of its strict ancestor costs. We prove a multiplicity
+    formula at the maximum and characterize exactly when repeatedly merging the unique pair
+    of highest records yields a complete trace. For a commutative operation, any successful
+    trace certifies both the root value and distinct cumulative internal costs for every compatible
+    tree.
+  authors:
+  - Cassandra Gustafson
+  responsible_maintainers:
+  - Cassandra Gustafson
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  msc2020:
+  - 05C05
+  - 05C85
+sources:
+- title: Adaptive tree tomography
+  authors:
+  - Cassandra Gustafson
+  type: other
+  location: elastic_adaptive_tomography.py, adaptive and split, November 2026
+  relationship: adapts
+  note: The implementation contracts top records and queries extra entries on ties. This work
+    abstracts the positive-cost rule and proves its exact success criterion and converse.
+- title: Cophenetic metrics for phylogenetic trees, after Sokal and Rohlf
+  authors:
+  - Gabriel Cardona
+  - Arnau Mir
+  - Francesc Rosselló
+  - Lucía Rotger
+  - David Sánchez
+  type: paper
+  location: BMC Bioinformatics 14, 3 (2013), Theorem 1
+  relationship: background
+  note: Identifiability from the full cophenetic vector, including leaf depths.
+  id: https://doi.org/10.1186/1471-2105-14-3
+status:
+  scope: The input records are a multiset, so multiplicities are retained. Theorems 1 and 2
+    assume only positive integer costs. Theorem 3 requires a commutative operation. Associativity,
+    distinct tip values and an initial separation promise for the converse are unnecessary.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: ElasticFrontier.top_count
+    file: Solution.lean
+    sorry_count: 0
+  - declaration: ElasticFrontier.complete
+    file: Solution.lean
+    sorry_count: 0
+  - declaration: ElasticFrontier.sound
+    file: Solution.lean
+    sorry_count: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI ChatGPT
+    framework: ChatGPT
+    tool_setup: Prior natural-language research and source material.
+    prompting_notes: Develop examples and investigate which observations retain structural information.
+  - method: agent
+    models:
+    - OpenAI GPT-6
+    framework: OpenAI Codex
+    tool_setup: Lean and Mathlib v4.37.1, Lake Comparator, Python, LaTeX.
+    prompting_notes: Can an observer tell from path sums alone when successive sibling contractions
+      are justified? Develop precise general statements and verify the correspondence between
+      specifications and proofs.
+  notes: Cassandra Gustafson directed this research through natural language. OpenAI models
+    generated the mathematical arguments, examples, Lean statements and proofs, and manuscript
+    text. Earlier conversations used ChatGPT, with exact model versions not fully recorded.
+    No independent human peer review or claim of historical priority.
+fidelity:
+  divergences: The source simulation can obtain more data to resolve ties. The formal result
+    concerns the exact unique-pair rule before such interventions. The unordered-tree interpretation
+    and the random integer response-size corollary in Section 5 are given in prose. The Lean
+    claims do not cover adaptive tie resolution, the probability estimate, benchmark timings
+    or a runtime bound.
+review:
+  status: unchecked
+  notes: No independent human peer review. Verification of the formal statements does not assess
+    priority.
+alignment:
+  namespace: ElasticFrontier
+  statements:
+  - source: paper.tex, Theorem 1
+    lean: ElasticFrontier.top_count
+    module: Solution
+    status: proved
+    note: For any positive upper bound m on recorded heights, the number of records at m is
+      twice the number of internal vertices with cumulative cost m.
+  - source: paper.tex, Theorem 2
+    lean: ElasticFrontier.complete
+    module: Solution
+    status: proved
+    note: Pairwise distinct internal cumulative costs imply a complete trace ending at the root
+      value. Choosing the actual child order suffices even for an ordered operation.
+  - source: paper.tex, Theorem 3
+    lean: ElasticFrontier.sound
+    module: Solution
+    status: proved
+    note: For commutative operations a successful trace on any valid view forces the root value
+      and implies all internal cumulative costs are distinct. Together the last two statements
+      give an equivalence.
+acknowledgements: Lean, Mathlib, Lake, Comparator, NanoDa, con-ron and Palomar contributors.
